@@ -1,0 +1,54 @@
+   git clone https://github.com/tu_usuario/whatsapp-bot.git
+   cd whatsapp-bot
+   npm init -y
+   npm install whatsapp-web.js
+qrcode-terminal
+   const { Client, MessageMedia } = require('whatsapp-web.js');
+   const qrcode = require('qrcode-terminal');
+
+   const client = new Client();
+
+   // Configuración del bot
+   const BOT_NAME = 'TuBot'; // Cambia esto al nombre que desees
+   const COMMAND_PREFIX = '!'; // Prefijo para los comandos
+
+   client.on('qr', (qr) => {
+       qrcode.generate(qr, { small: true });
+   });
+
+   client.on('ready', () => {
+       console.log(${BOT_NAME} está listo!);
+   });
+
+   client.on('message', async message => {
+       if (message.body.startsWith(COMMAND_PREFIX)) {
+           const command = message.body.slice(COMMAND_PREFIX.length).trim();
+
+           switch (command) {
+               case 'imagen':
+                   // Enviar una imagen
+                   const media = MessageMedia.fromFilePath('ruta/a/tu/imagen.jpg'); // Cambia la ruta a tu imagen
+                   await client.sendMessage(message.from, media);
+                   break;
+
+               case 'mencionar':
+                   // Mencionar a todos
+                   const chat = await message.getChat();
+                   const participants = chat.participants.map(p => @${p.id.user}).join(' ');
+                   await client.sendMessage(message.from, ¡Hola a todos! ${participants}, { mentions: chat.participants });
+                   break;
+
+               case 'personalizar':
+                   // Personalizar el bot (ejemplo)
+                   await client.sendMessage(message.from, Soy ${BOT_NAME}, ¿en qué puedo ayudarte?);
+                   break;
+
+               default:
+                   await client.sendMessage(message.from, Comando no reconocido. Usa ${COMMAND_PREFIX}imagen, ${COMMAND_PREFIX}mencionar o ${COMMAND_PREFIX}personalizar.);
+           }
+       }
+   });
+
+   client.initialize();
+   
+  node index.js
